@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@remedia/client": "^0.5.1",
-    "@remedia/node": "^0.5.1",
+    "@remedia/node": "0.5.1",
     "@types/node": "catalog:",
     "discord-player": "workspace:*",
     "discord.js": "^14.28.1",
