@@ -130,7 +130,7 @@ export class BaseExtractor<Options extends object = object> {
    * @param track Track metadata.
    */
   public createBridgeQuery(track: Track): string {
-    return `${track.title} by ${track.author}`;
+    return `${track.title} by ${track.author.map((author) => author.name).join(', ')}`;
   }
 
   /** Construct a metadata response.

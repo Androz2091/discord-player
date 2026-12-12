@@ -71,7 +71,7 @@ export const legacyTrackSchema = z
       data: {
         id: data.id ?? randomUUID(),
         title: data.title,
-        author: data.author,
+        author: data.author ? [{ name: data.author }] : [],
         description: data.description,
         url: data.url,
         thumbnail: data.thumbnail,

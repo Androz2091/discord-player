@@ -246,7 +246,13 @@ export const lrclibPlugin = definePlugin({
     const client = new LrcLib({ version: 'plugin-host', debug: (message) => ctx.player.debug(message) });
 
     ctx.on('lyrics.search', async ({ input }, { signal }) => {
-      const params = typeof input === 'string' ? { q: input } : { trackName: input.title, artistName: input.author };
+      const params =
+        typeof input === 'string'
+          ? { q: input }
+          : {
+              trackName: input.title,
+              artistName: input.author.map((author) => author.name).join(', '),
+            };
       const records = await client.request<LrcSearchResult[]>(`search?${toSnakeCase(params)}`, {
         signal: AbortSignal.any([signal, AbortSignal.timeout(client.timeout)]),
       });

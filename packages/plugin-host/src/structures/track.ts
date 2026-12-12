@@ -1,4 +1,4 @@
-import type { TrackData, TrackJSON, TrackRequester, TrackSource, SerializedTrack } from './track-types.js';
+import type { SerializedTrack, TrackAuthor, TrackData, TrackJSON, TrackRequester, TrackSource } from './track-types.js';
 import type { LegacyPlayerContext } from '../legacy-player.js';
 import type { BaseExtractor, SearchQueryType } from '../compat/extractors.js';
 import type { ProviderReference } from '../plugins/types.js';
@@ -42,6 +42,29 @@ function formatDuration(durationMS: number, live: boolean): string {
     : `${minutes}:${String(remainder).padStart(2, '0')}`;
 }
 
+function normalizeAuthors(authors: TrackAuthor[] | string | undefined): TrackAuthor[] {
+  if (typeof authors === 'string') {
+    return authors ? [{ name: authors }] : [];
+  }
+
+  if (!authors) {
+    return [];
+  }
+
+  return authors.map((author) => ({
+    name: author.name,
+    ...(author.url === undefined ? {} : { url: author.url }),
+    ...(author.avatar === undefined ? {} : { avatar: author.avatar }),
+  }));
+}
+
+function authorNames(authors: TrackAuthor[]): string {
+  return authors
+    .map((author) => author.name)
+    .filter(Boolean)
+    .join(', ');
+}
+
 function requesterIdentity(requester: TrackRequester | null): string | null {
   if (requester === null) {
     return null;
@@ -66,8 +89,8 @@ export class Track<Metadata = unknown> implements Serializable<SerializedTrack> 
   /** Display title. */
   public title: string;
 
-  /** Track author or artist. */
-  public author: string;
+  /** Track authors or artists. */
+  public author: TrackAuthor[];
 
   /** International Standard Recording Code, when available. */
   public isrc?: string;
@@ -193,9 +216,12 @@ export class Track<Metadata = unknown> implements Serializable<SerializedTrack> 
     this.metadataProvider = data.requestMetadata;
     this.id = data.id ?? randomUUID();
     this.title = data.title ?? '';
-    this.author = data.author ?? '';
+    this.author = normalizeAuthors(data.author);
+
+    const names = authorNames(this.author);
+
     this.isrc = data.isrc;
-    this.description = data.description ?? (this.author ? `${this.title} by ${this.author}` : this.title);
+    this.description = data.description ?? (names ? `${this.title} by ${names}` : this.title);
     this.url = data.url ?? '';
     this.thumbnail = data.thumbnail ?? '';
     this.duration = data.duration ?? '';
@@ -255,9 +281,11 @@ export class Track<Metadata = unknown> implements Serializable<SerializedTrack> 
     return this as unknown as Track<NewMetadata>;
   }
 
-  /** Format the Track as `title by author`, omitting the author when empty. */
+  /** Format the Track as `title by authors`, omitting the authors when empty. */
   public toString(): string {
-    return this.author ? `${this.title} by ${this.author}` : this.title;
+    const names = authorNames(this.author);
+
+    return names ? `${this.title} by ${names}` : this.title;
   }
 
   /** Format the Track title as a Markdown hyperlink to its source URL. */

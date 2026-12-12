@@ -118,7 +118,11 @@ describe.each(TEMPLATES)('generated %s bot', (template) => {
       const [track] = result.tracks;
 
       expect(result.tracks).toHaveLength(1);
-      expect(track).toMatchObject({ title: 'Song', author: 'Artist', url: 'https://media.test/dir/song.mp3' });
+      expect(track).toMatchObject({
+        title: 'Song',
+        author: [{ name: 'Artist' }],
+        url: 'https://media.test/dir/song.mp3',
+      });
       expect(track?.durationMS).toBe(61_000);
       expect(probe).toHaveBeenCalledWith(
         { url: 'https://media.test/dir/song.mp3' },
@@ -133,7 +137,7 @@ describe.each(TEMPLATES)('generated %s bot', (template) => {
       const { player, stop } = await createInitializedBot(probe);
       const [track] = (await player.search('https://media.test/dir/song.mp3')).tracks;
 
-      expect(track).toMatchObject({ title: 'song.mp3', author: 'media.test' });
+      expect(track).toMatchObject({ title: 'song.mp3', author: [{ name: 'media.test' }] });
 
       await stop();
     });
