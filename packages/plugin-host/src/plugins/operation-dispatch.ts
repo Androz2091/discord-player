@@ -78,6 +78,7 @@ export async function dispatchOperation<K extends OperationName>(
   let value: unknown = input;
   let emptyRelated: unknown;
   let bridgeError: PluginError | undefined;
+  const matchErrors: PluginError[] = [];
 
   for (const handler of handlers) {
     if (!handler.entry.active) {
@@ -125,6 +126,18 @@ export async function dispatchOperation<K extends OperationName>(
         throw signal.reason;
       }
       const failure = new PluginError(handler.entry.id, operation, error);
+
+      if (
+        operation === 'search.query.match' &&
+        !options.pluginId &&
+        !handler.entry.registration.definition.remoteHost
+      ) {
+        handler.entry.context.player.debug(failure.message);
+        matchErrors.push(failure);
+
+        continue;
+      }
+
       if (operation === 'track.bridge') {
         bridgeError = failure;
         continue;
@@ -217,12 +230,23 @@ export async function dispatchOperation<K extends OperationName>(
   if (operation === 'track.bridge' && bridgeError) throw bridgeError;
 
   if (operation === 'search.query.match') {
+    const matches = results as OperationResult<'search.query.match'>;
+
+    if (!matches.some((match) => match && match.score >= 0)) {
+      if (matchErrors.length === 1) throw matchErrors[0];
+
+      if (matchErrors.length > 1) {
+        throw new AggregateError(matchErrors, 'Source providers failed during search matching', {
+          cause: matchErrors[0],
+        });
+      }
+    }
+
     // Priority tiers precede confidence, preserving legacy precedence.
     const priority = (id?: string) => handlers.find((handler) => handler.entry.id === id)?.priority ?? 0;
 
-    results.sort(
-      (a: any, b: any) =>
-        priority(b?.pluginId) - priority(a?.pluginId) || (b?.score ?? -Infinity) - (a?.score ?? -Infinity),
+    matches.sort(
+      (a, b) => priority(b?.pluginId) - priority(a?.pluginId) || (b?.score ?? -Infinity) - (a?.score ?? -Infinity),
     );
   }
 

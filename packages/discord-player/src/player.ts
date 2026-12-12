@@ -765,7 +765,7 @@ export class DiscordPlayer extends SafeEventEmitter<DiscordPlayerEvents> {
       return { queue, resource, searchResult, track: null, playerResult: null };
     }
 
-    const result = await queue.play<PlaybackMetadata>(searchResult, {
+    const result = await queue.play<PlaybackMetadata>(Array.isArray(resource) ? resource : searchResult, {
       connectionOptions: { ...connectionOptions, channelId },
       customMetadata,
       signal: options.signal,

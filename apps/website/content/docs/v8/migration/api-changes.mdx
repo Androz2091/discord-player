@@ -35,6 +35,15 @@ await player.play(channelId, result, { guildId }); // Channel ID with an explici
 
 This keeps Discord Player independent from any one Discord library.
 
+## Search results and playlists
+
+`player.play()` and `queue.play()` queue the first track from an ordinary `SearchResult`.
+When the result has a `playlist`, they queue all tracks in `result.tracks`, in order.
+Passing a `Playlist` or a track array directly queues every supplied track.
+
+The `playback.beforeStart` capability receives the same selected tracks before queue admission.
+It can cancel the request or replace that selection.
+
 ## Playback option groups
 
 Search settings retain the v7 shape. Queue initialization defaults belong in `nodeOptions`, and connection/session overrides belong in `connectionOptions`:
@@ -45,6 +54,9 @@ await player.play(channel, resource, {
   searchEngine: 'auto',
   nodeOptions: {
     metadata: { textChannel },
+    connectionOptions: {
+      selfDeaf: true,
+    },
     lifecycle: {
       leaveOnEmpty: true,
       leaveOnEmptyCooldown: 60_000,
@@ -65,6 +77,12 @@ await player.play(channel, resource, {
 ```
 
 Earlier v8 development builds accepted flat `selfDeaf`, `selfMute`, `nodeId`, `connectTimeoutMs`, `volume`, and `filterGraph`. Move these into `connectionOptions`; those flat aliases are removed. `volume` and `filterGraph` in this group apply immediately to existing sessions as well as new ones. Their `nodeOptions` counterparts initialize new queues only. Omitting an override retains the existing session value; zero volume and `filterGraph: null` are explicit overrides. Node placement cannot change for an existing session. `enableFallbackSeeking` is a creation-only connection setting and rejects attempts to change an existing session.
+
+Within `nodeOptions`, queue defaults are grouped by purpose: use
+`nodeOptions.connectionOptions.selfDeaf`, `nodeOptions.playback.volume`, and
+`nodeOptions.lifecycle.leaveOnEnd`, for example. The top-level `connectionOptions`
+in `Player.play()` applies to that call's connection or existing session. It is
+separate from the connection defaults stored under `nodeOptions.connectionOptions`.
 
 `queue.play(track, { connectionOptions: { channelId, volume: 80 }, signal })` uses the same grouping. Omit `connectionOptions.channelId` to configure the existing channel. `queue.connect({ channelId, volume: 80, signal })` stays flat. Raw Remedia sessions retain their native flat options and linear volume units.
 

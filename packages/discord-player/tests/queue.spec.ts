@@ -10,6 +10,7 @@ import {
   Playlist,
   Queue,
   QueueRepeatMode,
+  SearchResult,
   Stack,
   Track,
   useMainPlayer,
@@ -20,6 +21,108 @@ import {
 } from '../src/index.js';
 
 describe('managed queue playback', () => {
+  describe.each(['queue', 'player'] as const)('%s playback admission', (entryPoint) => {
+    it.each([
+      ['ordinary search', false],
+      ['playlist search', true],
+      ['playlist', true],
+      ['array', true],
+    ] as const)('admits the expected tracks from %s with and without interception', async (kind, allTracks) => {
+      for (const interception of [false, true]) {
+        const { player, queue } = await setup();
+        const tracks = [new TestTrack('first'), new TestTrack('second'), new TestTrack('third')];
+        const playlist = new Playlist({ title: 'Playlist', tracks });
+        let resource: Track[] | Playlist | SearchResult = tracks;
+
+        if (kind === 'ordinary search') {
+          resource = new SearchResult({ tracks, playlist: null });
+        } else if (kind === 'playlist search') {
+          resource = new SearchResult({ tracks, playlist: new Playlist({ title: 'Metadata only' }) });
+        } else if (kind === 'playlist') {
+          resource = playlist;
+        }
+
+        const expected = allTracks ? tracks : tracks.slice(0, 1);
+        const beforeStart = vi.fn();
+
+        try {
+          if (interception) {
+            await player.plugins.register(
+              definePlugin({
+                id: 'fixture.admission',
+
+                setup(ctx) {
+                  ctx.on('playback.beforeStart', beforeStart);
+                },
+              })(),
+            );
+          }
+
+          const result =
+            entryPoint === 'queue'
+              ? await queue.play(resource)
+              : await player.play({ guildId: queue.guildId, channelId: 'voice-one' }, resource);
+
+          expect(result.track).toBe(tracks[0]);
+          expect(queue.currentTrack).toBe(tracks[0]);
+          expect(queue.tracks.toArray()).toEqual(expected.slice(1));
+
+          if (interception) {
+            expect(beforeStart).toHaveBeenCalledOnce();
+            expect(beforeStart.mock.calls[0]?.[0]).toEqual({ guildId: queue.guildId, tracks: expected });
+          }
+        } finally {
+          await player.destroy();
+        }
+      }
+    });
+  });
+
+  it('applies playlist interception replacements and cancellations before admission', async () => {
+    const { player, queue } = await setup();
+    const tracks = [new TestTrack('first'), new TestTrack('second')];
+    const result = new SearchResult({ tracks, playlist: new Playlist({ tracks }) });
+    const beforeAdd = vi.fn();
+
+    try {
+      await player.plugins.register(
+        definePlugin({
+          id: 'fixture.admission',
+
+          setup(ctx) {
+            ctx.on('playback.beforeStart', (input) => ({
+              action: 'replace',
+              value: { ...input, tracks: input.tracks.slice(1) },
+            }));
+            ctx.on('queue.beforeAdd', beforeAdd);
+          },
+        })(),
+      );
+
+      await queue.play(result);
+
+      expect(queue.currentTrack).toBe(tracks[1]);
+      expect(queue.tracks.toArray()).toEqual([]);
+      expect(beforeAdd.mock.calls[0]?.[0].tracks).toEqual([tracks[1]]);
+
+      await player.plugins.register(
+        definePlugin({
+          id: 'fixture.cancel',
+
+          setup(ctx) {
+            ctx.on('playback.beforeStart', () => ({ action: 'cancel', reason: 'blocked playlist' }));
+          },
+        })(),
+      );
+
+      await expect(queue.play(result)).rejects.toThrow('blocked playlist');
+      expect(beforeAdd).toHaveBeenCalledOnce();
+      expect(queue.currentTrack).toBe(tracks[1]);
+    } finally {
+      await player.destroy();
+    }
+  });
+
   it('routes Player.search through a source plugin, portable Track, queue and Remedia playback', async () => {
     const { player, queue, session } = await setup();
     const stream = vi.fn(({ track }: { track: Track }) => ({ url: track.url }));

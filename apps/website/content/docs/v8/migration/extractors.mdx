@@ -39,6 +39,41 @@ await player.extractors.register(MyLegacyExtractor, {});
 
 `register()` takes the extractor class. See [v7 extractors](/docs/v8/plugins/legacy-extractors) for the method mapping and limits.
 
+## Priorities and recovery
+
+Higher extractor priorities run first. Changing an instance's `priority` after
+registration takes effect on subsequent dispatches without registering it again:
+
+```ts
+const extractor = player.extractors.get(MyLegacyExtractor.identifier);
+
+if (extractor) extractor.priority = 20;
+```
+
+Search matching uses priority before match score, then registration order for ties.
+During automatic local matching, a throwing `validate()` does not prevent other eligible
+providers from matching. If a local candidate's `handle()` throws or returns no tracks,
+search tries the next match. Failed candidates produce `debug` diagnostics. When
+recovery fails, search rejects with a provider-attributed `PluginError`, or an
+`AggregateError` for multiple failures. Providers that simply decline produce an
+empty result when no provider succeeds. Remote matching and resolution errors remain
+strict, including authentication and transport failures.
+
+Explicit `searchEngine` targeting, including `ext:<identifier>`, selects only that
+provider and does not recover through another provider. It calls resolution directly
+without running `validate()`. Explicitly targeted operation calls also remain strict.
+Cancellation stops matching and resolution rather than triggering fallback.
+
+When `stream()` declines or throws, stream resolution tries eligible bridge providers
+in priority order, excluding the original provider and blocked providers. An individual
+bridge failure does not prevent another bridge from succeeding. Recovered stream
+failures produce `debug` diagnostics. If recovery fails, the original stream error is
+retained; when bridging also throws, an `AggregateError` retains both failures.
+Stream transformations remain fail-fast and do not trigger bridging. Eager resolution
+for `directUrlProviders` does not bridge; a decline defers resolution to a media grant,
+while a thrown error rejects. Stream cancellation and remote ownership restrictions
+still apply.
+
 ## Phase 2: write a plugin
 
 ```ts

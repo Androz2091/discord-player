@@ -17,6 +17,18 @@ import { Playlist } from './playlist.js';
 import { SearchResult } from './search-result.js';
 import { Track } from './track.js';
 
+function resolvePlaybackTracks(resource: Track | Track[] | Playlist | SearchResult): Track[] {
+  if (resource instanceof Track) return [resource];
+
+  if (resource instanceof Playlist) return resource.tracks;
+
+  if (resource instanceof SearchResult) {
+    return resource.playlist ? resource.tracks : resource.first(1);
+  }
+
+  return resource;
+}
+
 /** Repeat policy applied after a managed playback generation reaches a terminal event. */
 export const QueueRepeatMode = {
   /** Stop when the upcoming queue is empty. */
@@ -891,7 +903,8 @@ export class GuildQueue<Metadata = unknown> {
 
   /**
    * Queue-aware playback entry point. Adds tracks and starts one when no managed generation is active.
-   * @param resource Track, batch, playlist, or search result to queue.
+   * @param resource Track, batch, playlist, or search result to queue. Playlist results admit all
+   * tracks; ordinary search results admit only the first.
    * @param options Queue connection settings and Remedia playback options.
    * @returns The selected Track and its immediate raw play result, if playback started.
    */
@@ -901,20 +914,14 @@ export class GuildQueue<Metadata = unknown> {
   ): Promise<GuildQueuePlayResult<PlaybackMetadata>> {
     options.signal?.throwIfAborted();
     this.player.plugins.assertNotDispatching();
+    let incoming = resolvePlaybackTracks(resource);
+
     if (this.player.plugins.hasCapability('playback.beforeStart')) {
-      const requested =
-        resource instanceof Track
-          ? [resource]
-          : resource instanceof Playlist
-            ? resource.tracks
-            : resource instanceof SearchResult
-              ? resource.first(1)
-              : resource;
       const decision = intercept(this.player.plugins, 'playback.beforeStart', {
         guildId: this.guildId,
-        tracks: Object.freeze([...requested]),
+        tracks: Object.freeze([...incoming]),
       });
-      resource = admissionTracks({ ...decision, index: null });
+      incoming = admissionTracks({ ...decision, index: null });
     }
 
     let selected: Track | null = null;
@@ -924,15 +931,6 @@ export class GuildQueue<Metadata = unknown> {
       using _lock = await this.tasks.acquire('queue.playback-transition', { signal: options.signal });
 
       this.assertAlive();
-
-      const incoming =
-        resource instanceof Track
-          ? [resource]
-          : resource instanceof Playlist
-            ? resource.tracks
-            : resource instanceof SearchResult
-              ? resource.first(1)
-              : resource;
 
       if (!incoming?.length) return { track: null, playerResult: null };
 

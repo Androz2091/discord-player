@@ -390,50 +390,58 @@ it('does not provide queue or audio infrastructure', () => {
   expect(() => h.runtime.getRemedia()).toThrow('does not initialize');
 });
 
-it('uses bridge fallback and related operations through the aggregate HTTP registration', async () => {
-  const h = host();
+it.each(['decline', 'failure'] as const)(
+  'uses bridge fallback after stream %s through the aggregate HTTP registration',
+  async (outcome) => {
+    const h = host();
 
-  await h.plugins.register(
-    definePlugin({
-      id: 'metadata',
+    await h.plugins.register(
+      definePlugin({
+        id: 'metadata',
 
-      setup(ctx) {
-        ctx.on('search.query.resolve', () => ({
-          tracks: [new Track({ url: 'https://fixture.test/bridge' })],
-          playlist: null,
-        }));
+        setup(ctx) {
+          ctx.on('search.query.resolve', () => ({
+            tracks: [new Track({ url: 'https://fixture.test/bridge' })],
+            playlist: null,
+          }));
 
-        ctx.on('track.related', () => ({
-          tracks: [new Track({ title: 'related', url: 'https://fixture.test/related' })],
-          playlist: null,
-        }));
-      },
-    })(),
-  );
+          ctx.on('track.related', () => ({
+            tracks: [new Track({ title: 'related', url: 'https://fixture.test/related' })],
+            playlist: null,
+          }));
 
-  await h.plugins.register(
-    definePlugin({
-      id: 'bridge',
+          ctx.on('track.stream', () => {
+            if (outcome === 'failure') throw new Error('original stream failed');
+            return undefined;
+          });
+        },
+      })(),
+    );
 
-      setup(ctx) {
-        ctx.on('track.bridge', () => Readable.from([Buffer.from('bridged bytes')]));
-      },
-    })(),
-  );
+    await h.plugins.register(
+      definePlugin({
+        id: 'bridge',
 
-  const search = await http(h, 'metadata.execute', {
-    providerId: 'metadata',
-    operation: 'search.query.resolve',
-    input: { query: 'bridge' },
-  });
-  const related = await http(h, 'source.related', { track: search.result.tracks[0] });
+        setup(ctx) {
+          ctx.on('track.bridge', () => Readable.from([Buffer.from('bridged bytes')]));
+        },
+      })(),
+    );
 
-  expect(related.result.tracks[0].data.title).toBe('related');
+    const search = await http(h, 'metadata.execute', {
+      providerId: 'metadata',
+      operation: 'search.query.resolve',
+      input: { query: 'bridge' },
+    });
+    const related = await http(h, 'source.related', { track: search.result.tracks[0] });
 
-  const result = await http(h, 'source.stream', { track: search.result.tracks[0] });
+    expect(related.result.tracks[0].data.title).toBe('related');
 
-  expect(await (await h.fetch(new Request(result.result.url))).text()).toBe('bridged bytes');
-});
+    const result = await http(h, 'source.stream', { track: search.result.tracks[0] });
+
+    expect(await (await h.fetch(new Request(result.result.url))).text()).toBe('bridged bytes');
+  },
+);
 
 it('rejects lost legacy state when its provider cannot reconstruct the URL', async () => {
   const report = vi.fn();
@@ -870,3 +878,49 @@ it.each(['source.related', 'metadata.execute'] as const)(
     expect(response.result.tracks).toEqual([]);
   },
 );
+
+it('keeps eager direct-URL provider failures strict without bridging', async () => {
+  const h = host({ mediaDelivery: 'direct-url', directUrlProviders: ['direct'] });
+  const bridge = vi.fn(() => Readable.from(['unexpected bridge']));
+
+  await h.plugins.register(
+    definePlugin({
+      id: 'direct',
+
+      setup(ctx) {
+        ctx.on('search.query.resolve', () => ({
+          tracks: [new Track({ url: 'https://fixture.test/direct' })],
+          playlist: null,
+        }));
+        ctx.on('track.stream', () => {
+          throw new Error('direct source failed');
+        });
+      },
+    })(),
+  );
+  await h.plugins.register(
+    definePlugin({
+      id: 'bridge',
+
+      setup(ctx) {
+        ctx.on('track.bridge', bridge);
+      },
+    })(),
+  );
+
+  const search = await http(h, 'metadata.execute', {
+    providerId: 'direct',
+    operation: 'search.query.resolve',
+    input: { query: 'direct' },
+  });
+  const response = await h.fetch(
+    new Request('http://localhost:3000/remedia/v1/execute', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request('source.stream', { track: search.result.tracks[0] })),
+    }),
+  );
+
+  expect(response.status).toBe(502);
+  expect(bridge).not.toHaveBeenCalled();
+});

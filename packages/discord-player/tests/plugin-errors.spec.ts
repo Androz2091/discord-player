@@ -116,7 +116,7 @@ it.each(['direct', 'wrapped'] as const)('disposes a late %s stream after operati
   await host.destroy();
 });
 
-it('uses explicit bridge fallback only for declined stream operations and attributes genuine failures', async () => {
+it('uses bridge fallback for declined stream operations and attributes unrecovered failures', async () => {
   const host = new DiscordPlayer({ nodes: [], send() {} }).plugins;
 
   await host.register(

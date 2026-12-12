@@ -43,7 +43,7 @@ Handlers with higher `priority` run first. For equal priority, a higher match `s
 | ----------- | -------------------------------------------------------- |
 | `undefined` | This handler declines. The next one runs                 |
 | `null`      | A real result of "no match" for operations that allow it |
-| A throw     | A failure. See the bridge exception below.               |
+| A throw     | A failure. See operation-specific recovery below.        |
 
 ## Target or block plugins
 
@@ -72,7 +72,20 @@ ctx.on('track.stream', async ({ track }, { signal }) => {
 });
 ```
 
-A failing handler rejects with a `PluginError` that names the plugin and operation. For `track.bridge`, the original provider is excluded and a failing handler falls through to the next eligible provider. If none succeeds, the last bridge error is reported. Cancellation always stops dispatch. A direct `track.stream` failure still rejects rather than triggering bridging.
+A failing handler rejects with a `PluginError` that names the plugin and operation.
+Automatic `search.query.match` dispatch continues after individual local provider failures,
+reports them through `debug`, and rejects if failures leave no usable matches.
+Explicitly targeted matching and remote-host errors remain strict. Player search also
+tries the next local candidate after a `search.query.resolve` failure or an empty result. Direct operation
+calls to `search.query.resolve` remain fail-fast.
+
+For `track.bridge`, the original provider is excluded and a failing handler falls
+through to the next eligible provider. If none succeeds, the last bridge error is
+reported. `resolveStream()` attempts bridging when `track.stream` declines or throws,
+and retains the original failure if recovery fails. Direct `track.stream` operation
+calls still reject on failure. Transformations remain fail-fast. Cancellation always
+stops dispatch. See [extractor recovery](/docs/v8/migration/extractors#priorities-and-recovery)
+for targeting and direct-URL restrictions.
 
 ## Guild context
 

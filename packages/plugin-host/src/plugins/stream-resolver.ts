@@ -5,6 +5,7 @@ import type { Track } from '../structures/track.js';
 import { PluginError } from './plugin-error.js';
 import type { StreamResolutionOptions } from './execution-options.js';
 import type { OperationRunner } from './registry-internals.js';
+import type { SourceStream } from './types.js';
 
 /** Transport must defer this resolution until its media grant is redeemed. @internal */
 export class DeferredSourceRequired extends Error {}
@@ -14,6 +15,7 @@ export class DeferredSourceRequired extends Error {}
  * @param track Track metadata and source reference.
  * @param options Selected node mode and playback lifetime.
  * @param run Shared operation runner.
+ * @param debug Report recovered provider failures.
  * @param hasTransforms Inspect applicable transformations for the resolved owner.
  * @param hasCapability Inspect shared modern media subscriptions.
  * @returns Normalized playable media source.
@@ -22,6 +24,7 @@ export async function resolveTrackStream(
   track: Track,
   options: StreamResolutionOptions,
   run: OperationRunner,
+  debug: (message: string) => void,
   hasTransforms: (owner?: string) => boolean,
   hasCapability: (operation: 'media.descriptor' | 'media.transform') => boolean = () => true,
 ): Promise<MediaSource> {
@@ -32,15 +35,43 @@ export async function resolveTrackStream(
     owner = id;
     lifetime = signal;
   };
-  let result = await run('track.stream', { track }, { ...options, pluginId }, handled);
+  let result: SourceStream | undefined;
+  let streamError: PluginError | undefined;
+
+  try {
+    result = await run('track.stream', { track }, { ...options, pluginId }, handled);
+  } catch (error) {
+    options.signal?.throwIfAborted();
+
+    if (options.directUrlOnly || !(error instanceof PluginError) || error.operation !== 'track.stream') {
+      throw error;
+    }
+
+    streamError = error;
+    debug(error.message);
+  }
 
   if (result === undefined) {
     if (options.directUrlOnly) throw new DeferredSourceRequired();
 
-    result = await run('track.bridge', { track, sourcePluginId: pluginId }, options, handled);
+    try {
+      result = await run('track.bridge', { track, sourcePluginId: pluginId }, options, handled);
+    } catch (error) {
+      options.signal?.throwIfAborted();
+
+      if (streamError && error instanceof PluginError && error.operation === 'track.bridge') {
+        throw new AggregateError([streamError, error], 'Source streaming and bridging failed', {
+          cause: error,
+        });
+      }
+
+      throw error;
+    }
   }
 
   if (result === undefined) {
+    if (streamError) throw streamError;
+
     throw new SourceUnavailableError(pluginId ?? track.title ?? track.id);
   }
 

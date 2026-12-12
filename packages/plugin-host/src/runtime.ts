@@ -199,6 +199,7 @@ export class SourcePluginRuntime extends SafeEventEmitter<SourceRuntimeEvents> i
           error.operation === 'search.query.resolve' &&
           error.pluginId === match.pluginId
         ) {
+          this.player.debug(error.message);
           failures.push(error);
 
           continue;

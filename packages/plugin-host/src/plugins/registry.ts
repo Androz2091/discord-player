@@ -646,7 +646,7 @@ export class PluginRegistry {
     }
   }
 
-  /** Execute using the operation's declared policy. Genuine failures reject immediately.
+  /** Execute using the operation's declared policy and source-specific recovery rules.
    * @param operation Typed operation name.
    * @param input Operation payload.
    * @param options Target, block list and cancellation.
@@ -811,6 +811,8 @@ export class PluginRegistry {
   }
 
   /** Resolve and normalize a track for the already selected Remedia node.
+   * Attempts bridging when the original provider declines or fails to resolve a stream.
+   * Cancellation and transformation failures reject without fallback.
    * @param track Data model with a portable provider reference.
    * @param options Target node mode and cancellation.
    */
@@ -835,6 +837,7 @@ export class PluginRegistry {
       track,
       options,
       (operation, input, execution, handled) => this.run(operation, input, execution, handled),
+      (message) => this.player.debug(message),
       (owner) => this.hasStreamTransforms(owner, options),
       (operation) => this.hasCapability(operation),
     );
