@@ -9,6 +9,18 @@ export type TrackSource = string;
 /** Requester identifier or a structural requester object. */
 export type TrackRequester = string | { id?: string; username?: string; [key: string]: unknown };
 
+/** Author or artist metadata for a Track. */
+export interface TrackAuthor {
+  /** Author or artist display name. */
+  name: string;
+
+  /** Source profile URL, when available. */
+  url?: string;
+
+  /** Avatar image URL, when available. */
+  avatar?: string;
+}
+
 /** Public metadata and optional portable source identity. */
 export interface TrackData<Metadata = unknown> {
   /** Portable provider payload; exclude secrets and live resources. */
@@ -38,8 +50,8 @@ export interface TrackData<Metadata = unknown> {
   /** Display title. */
   title?: string;
 
-  /** Track author or artist. */
-  author?: string;
+  /** Track authors or artists, or a legacy author name string. */
+  author?: TrackAuthor[] | string;
 
   /** International Standard Recording Code, when available. */
   isrc?: string;
@@ -101,8 +113,8 @@ export interface TrackJSON<Metadata = unknown> extends TrackData<Metadata> {
   /** Display title. */
   title: string;
 
-  /** Track author or artist. */
-  author: string;
+  /** Track authors or artists. */
+  author: TrackAuthor[];
 
   /** Track description. */
   description: string;
@@ -143,8 +155,8 @@ export type SerializedTrackData = {
   /** Display title. */
   title: string;
 
-  /** Track author or artist. */
-  author: string;
+  /** Track authors or artists. */
+  author: SerializedTrackAuthor[];
 
   /** International Standard Recording Code, when available. */
   isrc?: string;
@@ -176,6 +188,9 @@ export type SerializedTrackData = {
   /** JSON-safe application metadata, or null when absent. */
   metadata: JSONValue | null;
 };
+
+/** JSON-compatible Track author stored by the versioned persistence format. */
+export type SerializedTrackAuthor = { [Key in keyof TrackAuthor]: TrackAuthor[Key] };
 
 /** Version 1 persistence representation of a Track. */
 export type SerializedTrack = SerializedEntity<'track', SerializedTrackData, typeof SERIALIZATION_SCHEMA_VERSION>;

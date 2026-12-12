@@ -152,7 +152,7 @@ player.events.on('playerStart', (queue, track, rawEvent) => {
 
   if (title) track.title = title;
 
-  if (artist) track.author = artist;
+  if (artist) track.author = [{ name: artist }];
 
   notify(queue, '🎶 Now playing', trackTitle(track), 0x57f287);
 });

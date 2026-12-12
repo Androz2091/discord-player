@@ -15,8 +15,25 @@ it('keeps Track metadata, requesters, durations and display helpers consistent',
   const track = new Track({ title: 'Title', author: 'Author', duration: '1:02:03', url: 'https://example.test/audio' });
 
   expect(track.durationMS).toBe(3723000);
+  expect(track.author).toEqual([{ name: 'Author' }]);
   expect(track.description).toBe('Title by Author');
   expect(track.toString()).toBe('Title by Author');
+
+  const authored = new Track({
+    title: 'Title',
+    author: [
+      { name: 'Artist', url: 'https://example.test/artist', avatar: 'https://example.test/artist.png' },
+      { name: 'Featured' },
+    ],
+  });
+
+  expect(authored.author).toEqual([
+    { name: 'Artist', url: 'https://example.test/artist', avatar: 'https://example.test/artist.png' },
+    { name: 'Featured' },
+  ]);
+  expect(authored.description).toBe('Title by Artist, Featured');
+  expect(authored.toString()).toBe('Title by Artist, Featured');
+  expect(new Track().author).toEqual([]);
   expect(track.toHyperlink()).toBe('[Title](https://example.test/audio)');
   expect(new Track({ duration: 'invalid' }).durationMS).toBe(0);
   expect(new Track({ duration: 'LIVE' }).durationMS).toBe(0);

@@ -42,7 +42,7 @@ describe('versioned serialization', () => {
       data: {
         id: 'track-1',
         title: 'Example',
-        author: 'Artist',
+        author: [{ name: 'Artist' }],
         description: 'Example by Artist',
         url: 'https://example.test/track',
         thumbnail: 'https://example.test/track.png',
@@ -79,6 +79,29 @@ describe('versioned serialization', () => {
     if (!(restored instanceof Track)) throw new Error('Expected a Track instance.');
     expect(restored.isrc).toBe(track.isrc);
     expect(makeTrack().serialize().data).not.toHaveProperty('isrc');
+  });
+
+  it('preserves structured Track authors in JSON and versioned persistence', () => {
+    const author = [
+      { name: 'Artist', url: 'https://example.test/artist', avatar: 'https://example.test/artist.png' },
+      { name: 'Featured' },
+    ];
+    const track = makeTrack({ author });
+    const json = track.toJSON();
+
+    expect(json.author).toEqual(author);
+
+    const serialized = track.serialize();
+
+    expect(serialized.data.author).toEqual(author);
+
+    const restored = deserialize(JSON.parse(JSON.stringify(serialized)));
+
+    expect(restored).toBeInstanceOf(Track);
+
+    if (!(restored instanceof Track)) throw new Error('Expected a Track instance.');
+
+    expect(restored.author).toEqual(author);
   });
 
   it('round-trips Playlist ordering, Track instances, and parent relationships', () => {
@@ -120,7 +143,7 @@ describe('versioned serialization', () => {
     expect(serialized.data).toMatchObject({
       id: 'empty',
       title: '',
-      author: '',
+      author: [],
       description: '',
       url: '',
       thumbnail: '',
@@ -248,6 +271,7 @@ describe('versioned serialization', () => {
 
     expect(restoredTrack.id).toBeTruthy(); // v7 did not persist Track IDs.
     expect(restoredTrack.durationMS).toBe(150_000);
+    expect(restoredTrack.author).toEqual([{ name: 'Legacy Artist' }]);
     expect(restoredTrack.requestedBy).toBe('legacy-user');
     expect(restoredTrack.source).toBe('legacy-source');
     expect(restoredPlaylist.tracks.map((track) => track.title)).toEqual(['Legacy Track', 'Second Legacy Track']);

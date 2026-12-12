@@ -11,12 +11,18 @@ const sourceReferenceSchema = z.strictObject({
   data: z.json(),
 });
 
-const authorSchema = z.strictObject({ name: z.string(), url: z.string() });
+const trackAuthorSchema = z.strictObject({
+  name: z.string(),
+  url: z.string().optional(),
+  avatar: z.string().optional(),
+});
+
+const playlistAuthorSchema = z.strictObject({ name: z.string(), url: z.string() });
 
 const trackDataSchema = z.strictObject({
   id: z.string(),
   title: z.string(),
-  author: z.string(),
+  author: z.array(trackAuthorSchema),
   isrc: z.string().optional(),
   description: z.string(),
   url: z.string(),
@@ -49,7 +55,7 @@ const playlistSchema = z.strictObject({
     thumbnail: z.string(),
     type: z.enum(['album', 'playlist']),
     source: z.string(),
-    author: authorSchema,
+    author: playlistAuthorSchema,
     tracks: z.array(trackSchema),
   }),
 });
