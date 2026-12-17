@@ -50,8 +50,8 @@
   },
   "dependencies": {
     "@discordjs/collection": "^2.1.1",
-    "@remedia/client": "^0.5.1",
-    "@remedia/plugin-host": "^0.5.1",
+    "@remedia/client": "^0.5.2",
+    "@remedia/plugin-host": "^0.5.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

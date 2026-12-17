@@ -212,8 +212,8 @@ importers:
   apps/music-bot:
     dependencies:
       '@remedia/node':
-        specifier: ^0.5.1
-        version: 0.5.1
+        specifier: ^0.5.2
+        version: 0.5.2
       commandkit:
         specifier: ^1.2.6
         version: 1.2.6(esbuild@0.28.2)(supports-color@7.2.0)(typescript@7.0.2)
@@ -308,11 +308,11 @@ importers:
         version: 1.9.0
     devDependencies:
       '@remedia/client':
-        specifier: ^0.5.1
-        version: 0.5.1(@remedia/node@0.5.1)
+        specifier: ^0.5.2
+        version: 0.5.2(@remedia/node@0.5.2)
       '@remedia/node':
-        specifier: 0.5.1
-        version: 0.5.1
+        specifier: 0.5.2
+        version: 0.5.2
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
@@ -338,8 +338,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       '@remedia/client':
-        specifier: ^0.5.1
-        version: 0.5.1(@remedia/node@0.5.1)
+        specifier: ^0.5.2
+        version: 0.5.2(@remedia/node@0.5.2)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -363,11 +363,11 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       '@remedia/client':
-        specifier: ^0.5.1
-        version: 0.5.1(@remedia/node@0.5.1)
+        specifier: ^0.5.2
+        version: 0.5.2(@remedia/node@0.5.2)
       '@remedia/plugin-host':
-        specifier: ^0.5.1
-        version: 0.5.1
+        specifier: ^0.5.2
+        version: 0.5.2
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -1361,103 +1361,103 @@ packages:
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
 
-  '@remedia/client@0.5.1':
-    resolution: {integrity: sha512-JMhFyQXZEi32eGQ1EaVXCSaRs5Ke+SpP15+Si5KHsPJG9CWjF888e1+e+vwBREMMLyJc5QUEY+PHMqGODJJTEg==}
+  '@remedia/client@0.5.2':
+    resolution: {integrity: sha512-odzRaZIWZc3L3Bp+1eBvQTHJdxQD/aXe5xWKMbz13MOF0msidjv9J2EVJ+hq6V8F0o8bXPbmUL3jytVHevYUQQ==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
-      '@remedia/node': 0.5.1
+      '@remedia/node': 0.5.2
     peerDependenciesMeta:
       '@remedia/node':
         optional: true
 
-  '@remedia/node-android-arm-eabi@0.5.1':
-    resolution: {integrity: sha512-5fqD3DJwvQirwZf23ojIlDjWL6dBdfFaFMLoeO454tHc8JPvEDigo6jXKZBPkN//bZw2aDr01gnOFJwjCNN+dw==}
+  '@remedia/node-android-arm-eabi@0.5.2':
+    resolution: {integrity: sha512-T8mPp8/AWfDc/N+AGwEkDAOs3aYOqyrMaSbOfPOis+qkyQ3K/tSnfgQO/hoikIXfriZLe7+70eLgX69SQvoWsg==}
     engines: {node: '>=22.18.0'}
     cpu: [arm]
     os: [android]
 
-  '@remedia/node-android-arm64@0.5.1':
-    resolution: {integrity: sha512-xVZPoyXN8Ck5W9j2Sxxzxxa4ldgJlY6V6pj8nqC39pzyowDkkMQ1hZq2Mw89acKqoyilhAlJospfJ1sTvMxpug==}
+  '@remedia/node-android-arm64@0.5.2':
+    resolution: {integrity: sha512-LORDptu5VFNraeT0FtqaUc3yCOfh0MkiyXS8FqWO5WkTkeg0mJN3cjh/qSikBu/7Rx7xw5Kn1f0V7FxHRTs8lw==}
     engines: {node: '>=22.18.0'}
     cpu: [arm64]
     os: [android]
 
-  '@remedia/node-darwin-arm64@0.5.1':
-    resolution: {integrity: sha512-3SlPNWBXljlsC3weOdb7v+7FnVnZGs/fQg0dWB14Bw9qJe8hI2lNQ/MOS1UXLqN89a8u2J4kIkShmYPD5OB/qw==}
+  '@remedia/node-darwin-arm64@0.5.2':
+    resolution: {integrity: sha512-MGSjyEnVgJUqbOan0LtEDsWS6kHvDR3GIVM41QaefY+DvuC465MZM2J+t1j47FTuumWnCEHhc1tfy2uOGMfzfg==}
     engines: {node: '>=22.18.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@remedia/node-darwin-x64@0.5.1':
-    resolution: {integrity: sha512-lM1nfMEiPwMQECdrDBeevG7k+PGatF6syn3jz8TYwRYosN3DldpmtMe3Br9LKGWLIwF0KJr6V7Ja/wzqHZrQcA==}
+  '@remedia/node-darwin-x64@0.5.2':
+    resolution: {integrity: sha512-bzrQb0OH6kKcLjjBavtOrkCOLV+LgLnucdmA7p2lwGiEuv0IV9/QSXR19RCYoFVQey/awzbH/wIukSF4xNEOIA==}
     engines: {node: '>=22.18.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@remedia/node-freebsd-x64@0.5.1':
-    resolution: {integrity: sha512-MIzk69WJbijI87jwQixiI3UlfCfuEUPSwT7Hs8elJkQ6twI5yhyZ2WlMZ2DJhvdYBVlFOoKJ/Vz3cV4q9kCL5Q==}
+  '@remedia/node-freebsd-x64@0.5.2':
+    resolution: {integrity: sha512-O2pAR5EVzPIZPb9RaaZYjFpYHPYPB6Ry8cLCu04iLtsSjWIqHzVSXGo4gmI60jneIhWafCRNvOv21i41Ar5mKw==}
     engines: {node: '>=22.18.0'}
     cpu: [x64]
     os: [freebsd]
 
-  '@remedia/node-linux-arm-gnueabihf@0.5.1':
-    resolution: {integrity: sha512-ZrsDYQkIrEkMGENC8ZNlw60nsPMVH10nwhEkm8MLdOVayRjGIl8Xdm+jYVqIrd8hUihaFyi8ErlFXD0a0ysc+w==}
+  '@remedia/node-linux-arm-gnueabihf@0.5.2':
+    resolution: {integrity: sha512-SQRSPZjVU05Nt4sWPcK56ul6BHqA9bbw3cjI0rbqoWPXXnOVcRTBbmG/S0rj4xOOVIgqaU6MheJZrEC53FdHNg==}
     engines: {node: '>=22.18.0'}
     cpu: [arm]
     os: [linux]
 
-  '@remedia/node-linux-arm64-gnu@0.5.1':
-    resolution: {integrity: sha512-MGNK+8EoFh1bk7oYHby41wbc/ybHIkr8ynEyx9izajDhNhMlSHZLu34NsIFHBTuH5SgOGgFMP2pG4zbt8f5nsw==}
+  '@remedia/node-linux-arm64-gnu@0.5.2':
+    resolution: {integrity: sha512-YvHCo+dYsl36NL4fFIseZB5ao+NC0Co3SpdAagr2fsVXR8F0Jp+W9837Bvr4d74xpmjVuDTnms8DHGPgHzwMfg==}
     engines: {node: '>=22.18.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@remedia/node-linux-arm64-musl@0.5.1':
-    resolution: {integrity: sha512-UQ/wCb7wxgVmSygrGzqsdxKz+x2ulUa9pSZ7Ri6WLSh1cuIUTrosUVxctp1JY9s9UXa5NtNQCBnZerkbXznOog==}
+  '@remedia/node-linux-arm64-musl@0.5.2':
+    resolution: {integrity: sha512-xRT1Iwz9sj7qOjuI+TJJ99Ji4GxSxaHxKQ0bQfyl/Z++qXed/TOM93K2bpHJG0BbxoJU0zSa3tugwYp7c92bNQ==}
     engines: {node: '>=22.18.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@remedia/node-linux-x64-gnu@0.5.1':
-    resolution: {integrity: sha512-3RZtKe8lCPvYVvubwyGmlblOK0KrJ77CSJC7O4pyqsyA56GkPQZe4LA6dG221jkVGj4rSwVd2+zU75mjojBZkg==}
+  '@remedia/node-linux-x64-gnu@0.5.2':
+    resolution: {integrity: sha512-kYqq5TiZKDDLumNlmpwcUHSUNxr2aZk0cQvJLmknUdHpUCO+3k8i9Qa+GaBJHOs5PLnok4is+RXjQP9eQho0uw==}
     engines: {node: '>=22.18.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@remedia/node-linux-x64-musl@0.5.1':
-    resolution: {integrity: sha512-DIkUY1gZlPPnEEdoNhCGMK1IDZWvKqx6QAjOm/nqo0I/tkEsQZkMQ/WFJpYF40GcOQ2T/Y+C9yBLwsTzqih1pQ==}
+  '@remedia/node-linux-x64-musl@0.5.2':
+    resolution: {integrity: sha512-5J9+fV/+La1xJEi5BIVi4aofNNDyOUeFY1F4CAoyLgPCKaXUdRzYhAOn07TbGUG7/xTord6UlMchuNG6oLwkkQ==}
     engines: {node: '>=22.18.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@remedia/node-win32-arm64-msvc@0.5.1':
-    resolution: {integrity: sha512-4OOy+aWWMtY7Uh2J01OrLU/1+IUF1qFzHiMFzSk1lvMjU+DHn+4qf+E7PKoOtP/DK/ZVKnithJN4qzl8vBqiqQ==}
+  '@remedia/node-win32-arm64-msvc@0.5.2':
+    resolution: {integrity: sha512-63ZPpmvWMuCLIwhyrRe5lw6WwnACs1qhG8pR3TP+ndvILz2vDHofEF/lpdWflg2+/Y5qYcoQoJYzRl9SkFOwXg==}
     engines: {node: '>=22.18.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@remedia/node-win32-ia32-msvc@0.5.1':
-    resolution: {integrity: sha512-6kgKVuVc4Gp/LghSuVPfii4NTrULQoUkmF19aoW5PbOekhoPMbHU9JBwxc+cNFOiwgCsFFr2ll5B6sWEoXjodg==}
+  '@remedia/node-win32-ia32-msvc@0.5.2':
+    resolution: {integrity: sha512-8K99eYU5HlDuQrU1QZtYy/DfHfT2TCQCv49valiuUpYuCo5Y/emZ+opmwItNUhVp8JlfymcYLijDmR13cTfP2A==}
     engines: {node: '>=22.18.0'}
     cpu: [ia32]
     os: [win32]
 
-  '@remedia/node-win32-x64-msvc@0.5.1':
-    resolution: {integrity: sha512-A2q+pTyQw0H5Y7wPDnpHr/gYNzTGUlzEcl9TknnAUbxRm5AVFxTlIPOspRQ9iYXwoqhXSTqHc/O0HDUouUYWOQ==}
+  '@remedia/node-win32-x64-msvc@0.5.2':
+    resolution: {integrity: sha512-XbNrVyUH0mUjE4DR8tnn7lDhAYfQfGiFlWrjsLegZZR77GkoRnhG3KIn2CYM2dIykfJW+VsmaF/4BckzlHkTAg==}
     engines: {node: '>=22.18.0'}
     cpu: [x64]
     os: [win32]
 
-  '@remedia/node@0.5.1':
-    resolution: {integrity: sha512-Cse+OSELi5mv5Fx3++IF6fLwNLJI3aQ+QA9JW63iaxStORCkKqSEtxJzKvKgUXU5HBc0lpWiIgFBxe8mg2Gnpg==}
+  '@remedia/node@0.5.2':
+    resolution: {integrity: sha512-dz/WJTyKcMT04gpEz6z52OQ/0Q62sAH+JYMirdfeouxd/glhdA7rhnM6rwKs4PwTX2Ik/LWpiogNQ+P5TtZKPw==}
     engines: {node: '>=22.18.0'}
 
-  '@remedia/plugin-host@0.5.1':
-    resolution: {integrity: sha512-KG2Ea6ZJHHR4/oy+MK9lI1BzzMCws0j9ELr7NWUTTyhIu3a7nEbwbwv+FlsvlTJAy43g8+kvzY85gSAhesWzwA==}
+  '@remedia/plugin-host@0.5.2':
+    resolution: {integrity: sha512-qWfH1zv2hD4yDL6uhZHy/HiBHC8VHBtkofQbkgjHyBn2kDmloGScxryGWtEwD+c5xDdILZJnAiJxwRyBjetdKg==}
     engines: {node: '>=22.18.0'}
 
   '@rolldown/binding-android-arm-eabi@1.2.16':
@@ -4808,71 +4808,71 @@ snapshots:
     dependencies:
       quansync: 1.0.0
 
-  '@remedia/client@0.5.1(@remedia/node@0.5.1)':
+  '@remedia/client@0.5.2(@remedia/node@0.5.2)':
     dependencies:
       ws: 8.22.1
     optionalDependencies:
-      '@remedia/node': 0.5.1
+      '@remedia/node': 0.5.2
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@remedia/node-android-arm-eabi@0.5.1':
+  '@remedia/node-android-arm-eabi@0.5.2':
     optional: true
 
-  '@remedia/node-android-arm64@0.5.1':
+  '@remedia/node-android-arm64@0.5.2':
     optional: true
 
-  '@remedia/node-darwin-arm64@0.5.1':
+  '@remedia/node-darwin-arm64@0.5.2':
     optional: true
 
-  '@remedia/node-darwin-x64@0.5.1':
+  '@remedia/node-darwin-x64@0.5.2':
     optional: true
 
-  '@remedia/node-freebsd-x64@0.5.1':
+  '@remedia/node-freebsd-x64@0.5.2':
     optional: true
 
-  '@remedia/node-linux-arm-gnueabihf@0.5.1':
+  '@remedia/node-linux-arm-gnueabihf@0.5.2':
     optional: true
 
-  '@remedia/node-linux-arm64-gnu@0.5.1':
+  '@remedia/node-linux-arm64-gnu@0.5.2':
     optional: true
 
-  '@remedia/node-linux-arm64-musl@0.5.1':
+  '@remedia/node-linux-arm64-musl@0.5.2':
     optional: true
 
-  '@remedia/node-linux-x64-gnu@0.5.1':
+  '@remedia/node-linux-x64-gnu@0.5.2':
     optional: true
 
-  '@remedia/node-linux-x64-musl@0.5.1':
+  '@remedia/node-linux-x64-musl@0.5.2':
     optional: true
 
-  '@remedia/node-win32-arm64-msvc@0.5.1':
+  '@remedia/node-win32-arm64-msvc@0.5.2':
     optional: true
 
-  '@remedia/node-win32-ia32-msvc@0.5.1':
+  '@remedia/node-win32-ia32-msvc@0.5.2':
     optional: true
 
-  '@remedia/node-win32-x64-msvc@0.5.1':
+  '@remedia/node-win32-x64-msvc@0.5.2':
     optional: true
 
-  '@remedia/node@0.5.1':
+  '@remedia/node@0.5.2':
     optionalDependencies:
-      '@remedia/node-android-arm-eabi': 0.5.1
-      '@remedia/node-android-arm64': 0.5.1
-      '@remedia/node-darwin-arm64': 0.5.1
-      '@remedia/node-darwin-x64': 0.5.1
-      '@remedia/node-freebsd-x64': 0.5.1
-      '@remedia/node-linux-arm-gnueabihf': 0.5.1
-      '@remedia/node-linux-arm64-gnu': 0.5.1
-      '@remedia/node-linux-arm64-musl': 0.5.1
-      '@remedia/node-linux-x64-gnu': 0.5.1
-      '@remedia/node-linux-x64-musl': 0.5.1
-      '@remedia/node-win32-arm64-msvc': 0.5.1
-      '@remedia/node-win32-ia32-msvc': 0.5.1
-      '@remedia/node-win32-x64-msvc': 0.5.1
+      '@remedia/node-android-arm-eabi': 0.5.2
+      '@remedia/node-android-arm64': 0.5.2
+      '@remedia/node-darwin-arm64': 0.5.2
+      '@remedia/node-darwin-x64': 0.5.2
+      '@remedia/node-freebsd-x64': 0.5.2
+      '@remedia/node-linux-arm-gnueabihf': 0.5.2
+      '@remedia/node-linux-arm64-gnu': 0.5.2
+      '@remedia/node-linux-arm64-musl': 0.5.2
+      '@remedia/node-linux-x64-gnu': 0.5.2
+      '@remedia/node-linux-x64-musl': 0.5.2
+      '@remedia/node-win32-arm64-msvc': 0.5.2
+      '@remedia/node-win32-ia32-msvc': 0.5.2
+      '@remedia/node-win32-x64-msvc': 0.5.2
 
-  '@remedia/plugin-host@0.5.1': {}
+  '@remedia/plugin-host@0.5.2': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.16':
     optional: true
